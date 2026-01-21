@@ -1,10 +1,9 @@
 package conf
 
 import (
-	"fmt"
 	"log"
 
-	"github.com/fsnotify/fsnotify"
+	"github.com/pkg/errors"
 	"github.com/spf13/viper"
 )
 
@@ -20,21 +19,14 @@ func Load(file string, cfg any) error {
 	} else {
 		viper.SetConfigName("config")
 		viper.SetConfigType("yaml")
-		viper.AddConfigPath("config")
+		viper.AddConfigPath("etc")
 	}
 	if err := viper.ReadInConfig(); err != nil {
-		return fmt.Errorf("failed to read config file: %s", err)
+		return errors.Wrapf(err, "failed to read config file")
 	}
 
 	if err := viper.Unmarshal(cfg); err != nil {
-		return fmt.Errorf("failed to unmarshal config: %v", err)
+		return errors.Wrapf(err, "failed to unmarshal config")
 	}
-	viper.WatchConfig()
-	viper.OnConfigChange(func(e fsnotify.Event) {
-		fmt.Printf("Config file changed: %s\n", e.Name)
-		if err := viper.Unmarshal(cfg); err != nil {
-			fmt.Printf("failed to unmarshal config: %v\n", err)
-		}
-	})
 	return nil
 }

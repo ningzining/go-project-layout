@@ -11,7 +11,7 @@ build:
 # make run: 本地运行程序
 .PHONY: run
 run:
-	go run cmd/apiserver.go server -c config/config.yaml
+	go run cmd/auth/main.go -c etc/config.yaml
 
 # make help: 查看命令帮助文档
 .PHONY: help

@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	DefaultRequestId = "X-Request-Id"
+	XRequestId = "X-Request-Id"
 )
 
 func RequestId() gin.HandlerFunc {
-	return RequestIdWithCustomKey(DefaultRequestId)
+	return RequestIdWithCustomKey(XRequestId)
 }
 
 // RequestIdWithCustomKey 自动增加requestId
