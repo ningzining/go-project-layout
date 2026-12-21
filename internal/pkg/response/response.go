@@ -24,6 +24,7 @@ func Error(ctx *gin.Context, err error) {
 			Code: code,
 			Msg:  msg,
 		})
+		return
 	}
 	ctx.JSON(http.StatusOK, R{
 		Code: "OK",
