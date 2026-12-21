@@ -1,3 +1,7 @@
 .idea
 .vscode
-apiserver
+tmp/*
+
+bin/*
+
+alice.db

@@ -1,8 +1,8 @@
 package request
 
 type Pagination struct {
-	PageSize  int `json:"pageSize"`
-	PageIndex int `json:"pageIndex"`
+	PageSize  int `json:"page_size" form:"page_size"`
+	PageIndex int `json:"page_index" form:"page_index"`
 }
 
 func (p *Pagination) GetPageIndex() int {

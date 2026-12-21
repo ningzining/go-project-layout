@@ -1,0 +1,21 @@
+services:
+  alice:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
+        COMMIT: ${COMMIT:-unknown}
+    image: alice:1.0.0
+    container_name: alice
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # 宿主机:容器，按你程序实际监听端口改
+    volumes:
+      # 配置文件挂载到容器，改配置不用重新构建镜像
+      - ./config/alice.yaml:/app/config/alice.yaml:ro
+      # 需要持久化的数据（如 sqlite 数据库文件）挂出来
+      - ./data:/app/data
+
+networks:
+  alice-net:
+    driver: bridge

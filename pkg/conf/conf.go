@@ -3,6 +3,7 @@ package conf
 import (
 	"log"
 
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/pkg/errors"
 	"github.com/spf13/viper"
 )
@@ -25,7 +26,9 @@ func Load(file string, cfg any) error {
 		return errors.Wrapf(err, "failed to read config file")
 	}
 
-	if err := viper.Unmarshal(cfg); err != nil {
+	if err := viper.Unmarshal(cfg, func(c *mapstructure.DecoderConfig) {
+		c.TagName = "yaml"
+	}); err != nil {
 		return errors.Wrapf(err, "failed to unmarshal config")
 	}
 	return nil

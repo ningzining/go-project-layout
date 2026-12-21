@@ -1,20 +1,23 @@
-PROJECT:=apiserver
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
+COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 
-# make build: 编译二进制文件
+LDFLAGS := -s -w -X 'main.version=$(VERSION)' -X 'main.commit=$(COMMIT)'
+BUILDFLAGS := -ldflags="$(LDFLAGS)" -trimpath
+
+.DEFAULT_GOAL := all
+
+.PHONY: all
+all: build ## Run all checks and build
+
 .PHONY: build
-build:
-	export CGO_ENABLED=0 && \
-	export GOOS=linux && \
-	export GOARCH=amd64 && \
-	go build -o apiserver cmd/apiserver.go
+build: ## Build the application binary
+	@go build $(BUILDFLAGS) -o bin/system ./cmd/system
 
-# make run: 本地运行程序
-.PHONY: run
-run:
-	go run cmd/auth/main.go -c etc/config.yaml
-
-# make help: 查看命令帮助文档
 .PHONY: help
-help:
-	@echo "Usage:"
-	@sed -n 's/^#//p' ${MAKEFILE_LIST} | column -t -s ':' |  sed -e 's/^/ /'
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
+	awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+.PHONY: clean
+clean: ## Remove build artifacts
+	@rm -rf bin/

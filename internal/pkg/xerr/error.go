@@ -1,40 +1,36 @@
 package xerr
 
-import (
-	"fmt"
-)
-
 /**
 常用通用固定错误
 */
 
-type CodeError struct {
-	errCode int
-	errMsg  string
+type XError struct {
+	HTTP    int
+	Code    string
+	Message string
 }
 
-// 返回给前端的错误码
-func (e *CodeError) GetErrCode() int {
-	return e.errCode
+func (e *XError) Error() string {
+	return e.Message
 }
 
-// 返回给前端显示端错误信息
-func (e *CodeError) GetErrMsg() string {
-	return e.errMsg
+func (e *XError) SetMessage(msg string) *XError {
+	e.Message = msg
+	return e
 }
 
-func (e *CodeError) Error() string {
-	return fmt.Sprintf("ErrCode:%d，ErrMsg:%s", e.errCode, e.errMsg)
-}
+// Decode 尝试从 err 中解析出业务错误码和错误信息.
+func Decode(err error) (int, string, string) {
+	if err == nil {
+		return OK.HTTP, OK.Code, OK.Message
+	}
 
-func NewErrCodeMsg(errCode int, errMsg string) *CodeError {
-	return &CodeError{errCode: errCode, errMsg: errMsg}
-}
+	switch typed := err.(type) {
+	case *XError:
+		return typed.HTTP, typed.Code, typed.Message
+	default:
+	}
 
-func NewErrCode(errCode int) *CodeError {
-	return &CodeError{errCode: errCode, errMsg: MapErrMsg(errCode)}
-}
-
-func NewErrMsg(errMsg string) *CodeError {
-	return &CodeError{errCode: ServerCommonError, errMsg: errMsg}
+	// 默认返回未知错误码和错误信息. 该错误代表服务端出错
+	return InternalServerError.HTTP, InternalServerError.Code, err.Error()
 }

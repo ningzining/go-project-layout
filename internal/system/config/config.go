@@ -1,0 +1,26 @@
+package config
+
+import (
+	"alice/pkg/db"
+	"alice/pkg/logger"
+	"alice/pkg/token"
+)
+
+const (
+	DevMode  = "dev"
+	ProdMode = "prod"
+)
+
+type ApplicationConfig struct {
+	Name string `json:"name" yaml:"name"`
+	Mode string `json:"mode" yaml:"mode"`
+	Host string `json:"host" yaml:"host"`
+	Port int    `json:"port" yaml:"port"`
+}
+
+type Config struct {
+	Application ApplicationConfig `json:"application" yaml:"application"`
+	Database    db.Config         `json:"database" yaml:"database"`
+	Logger      logger.Config     `json:"logger" yaml:"logger"`
+	JWT         token.Config      `json:"jwt" yaml:"jwt"`
+}
