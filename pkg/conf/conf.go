@@ -1,18 +1,10 @@
 package conf
 
 import (
-	"log"
-
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/pkg/errors"
 	"github.com/spf13/viper"
 )
-
-func MustLoad(file string, cfg any) {
-	if err := Load(file, cfg); err != nil {
-		log.Fatalf("load config file fail[%s], %v", file, err)
-	}
-}
 
 func Load(file string, cfg any) error {
 	if file != "" {

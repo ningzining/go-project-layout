@@ -15,8 +15,9 @@ func (e *XError) Error() string {
 }
 
 func (e *XError) SetMessage(msg string) *XError {
-	e.Message = msg
-	return e
+	c := *e
+	c.Message = msg
+	return &c
 }
 
 // Decode 尝试从 err 中解析出业务错误码和错误信息.

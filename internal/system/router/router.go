@@ -1,6 +1,7 @@
 package router
 
 import (
+	"alice/internal/pkg/model"
 	"alice/internal/pkg/response"
 	"alice/internal/pkg/xerr"
 	"alice/internal/system/handler"
@@ -32,6 +33,9 @@ func registerBaseHandler(g *gin.Engine) {
 func registerBizHandler(g *gin.Engine, ctx *svc.ServiceContext) error {
 	database, err := db.New(ctx.Config.Database)
 	if err != nil {
+		return err
+	}
+	if err := database.AutoMigrate(&model.User{}); err != nil {
 		return err
 	}
 	repository := repo.New(database)

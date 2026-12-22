@@ -2,6 +2,7 @@ package model
 
 import (
 	"alice/pkg/auth"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -32,7 +33,7 @@ func (u *User) BeforeUpdate(tx *gorm.DB) error {
 
 // Encrypt 加密
 func (u *User) Encrypt() error {
-	if u.Password == "" {
+	if u.Password == "" || strings.HasPrefix(u.Password, "$2") {
 		return nil
 	}
 	hash, err := auth.Encrypt(u.Password)

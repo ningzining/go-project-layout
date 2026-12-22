@@ -18,16 +18,6 @@ func OK(ctx *gin.Context, data any) {
 }
 
 func Error(ctx *gin.Context, err error) {
-	if err != nil {
-		httpCode, code, msg := xerr.Decode(err)
-		ctx.JSON(httpCode, R{
-			Code: code,
-			Msg:  msg,
-		})
-		return
-	}
-	ctx.JSON(http.StatusOK, R{
-		Code: "OK",
-		Msg:  "",
-	})
+	httpCode, code, msg := xerr.Decode(err)
+	ctx.JSON(httpCode, R{Code: code, Msg: msg})
 }

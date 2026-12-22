@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -37,37 +38,33 @@ func Exec() error {
 
 func run() error {
 	var cfg config.Config
-	conf.MustLoad(configFile, &cfg)
-	logger.Setup(cfg.Logger)
+	if err := conf.Load(configFile, &cfg); err != nil {
+		return err
+	}
+
+	if err := logger.Setup(cfg.Logger); err != nil {
+		return err
+	}
 
 	engine := gin.New()
-	engine.Use(
-		gin.Recovery(),
-		middleware.Logger(),
-		middleware.NoCache,
-		middleware.Cors,
-		middleware.Secure,
-		middleware.RequestId(),
-	)
+	middleware.Setup(engine)
+	if err := router.RegisterHandler(engine, svc.MustNewServiceContext(cfg)); err != nil {
+		return err
+	}
 	srv := &http.Server{
 		Addr:    fmt.Sprintf("%s:%d", cfg.Application.Host, cfg.Application.Port),
 		Handler: engine,
 	}
-	if err := router.RegisterHandler(engine, svc.MustNewServiceContext(cfg)); err != nil {
-		return err
-	}
-
 	go func() {
 		if err := srv.ListenAndServe(); err != nil {
 			slog.Error("Failed to listenAndServe", "err", err)
-			return
 		}
 	}()
 
 	slog.Info("server starting...", "addr", srv.Addr)
 	// 等待中断信号以优雅地关闭服务器
 	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 	<-quit
 	slog.Info("server shutdown...")
 

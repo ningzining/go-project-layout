@@ -28,7 +28,7 @@ func Sign(key string, timeoutSecond int64, claims *UserClaims) (string, error) {
 		"iat":         now.Unix(),
 		"exp":         now.Add(time.Duration(timeoutSecond) * time.Second).Unix(),
 	})
-	return token.SignedString(key)
+	return token.SignedString([]byte(key))
 }
 
 func Parse(tokenString string, key string) (*UserClaims, error) {
