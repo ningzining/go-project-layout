@@ -1,24 +1,24 @@
 package router
 
 import (
-	"alice/internal/pkg/model"
+	"alice/internal/pkg/middleware"
 	"alice/internal/pkg/response"
 	"alice/internal/pkg/xerr"
-	"alice/internal/system/handler"
-	"alice/internal/system/repo"
 	"alice/internal/system/service"
-	"alice/internal/system/svc"
-	"alice/pkg/db"
+
+	_ "alice/api/docs"
 
 	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-func RegisterHandler(engine *gin.Engine, ctx *svc.ServiceContext) error {
+func RegisterHandler(engine *gin.Engine, appService *service.Service, authn gin.HandlerFunc, auther middleware.Auther) {
 	// 注册基础路由
 	registerBaseHandler(engine)
 	// 注册业务路由
-	return registerBizHandler(engine, ctx)
+	registerBizHandler(engine, appService, authn, auther)
 }
 
 func registerBaseHandler(g *gin.Engine) {
@@ -28,25 +28,16 @@ func registerBaseHandler(g *gin.Engine) {
 	g.GET("/ping", func(c *gin.Context) { response.OK(c, gin.H{"msg": "pong"}) })
 	// 注册 pprof 路由
 	pprof.Register(g)
+	// 仅调试模式开放 Swagger 文档页
+	if gin.Mode() == gin.DebugMode {
+		g.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	}
 }
 
-func registerBizHandler(g *gin.Engine, ctx *svc.ServiceContext) error {
-	database, err := db.New(ctx.Config.Database)
-	if err != nil {
-		return err
-	}
-	if err := database.AutoMigrate(&model.User{}); err != nil {
-		return err
-	}
-	repository := repo.New(database)
-
+func registerBizHandler(g *gin.Engine, appService *service.Service, authn gin.HandlerFunc, auther middleware.Auther) {
 	v1 := g.Group("/api/v1")
 	{
-		loginHandler := handler.NewLoginHandler(service.New(ctx, repository))
-		{
-			v1.POST("/login", loginHandler.Login)
-			v1.POST("/register", loginHandler.Register)
-		}
+		registerAuthRouter(v1, appService)
+		registerUserRouter(v1, appService, authn, auther)
 	}
-	return nil
 }

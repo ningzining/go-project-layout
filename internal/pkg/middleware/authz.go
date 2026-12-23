@@ -18,7 +18,7 @@ const (
 )
 
 // Auther 用来定义授权接口实现.
-// sub: 操作主题，obj：操作对象, act：操作
+// sub: 操作主体，obj：操作对象, act：操作
 type Auther interface {
 	Authorize(sub, obj, act string) (bool, error)
 }
@@ -31,10 +31,18 @@ func Authz(a Auther) gin.HandlerFunc {
 		act := c.Request.Method
 
 		slog.Debug("Build authorize context", "sub", sub, "obj", obj, "act", act)
-		if allowed, _ := a.Authorize(sub, obj, act); !allowed {
+		allowed, err := a.Authorize(sub, obj, act)
+		if err != nil {
+			slog.Error("authorize error", "err", err, "sub", sub, "obj", obj, "act", act)
 			response.Error(c, xerr.ErrUnauthorized)
 			c.Abort()
 			return
 		}
+		if !allowed {
+			response.Error(c, xerr.ErrForbidden)
+			c.Abort()
+			return
+		}
+		c.Next()
 	}
 }

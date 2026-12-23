@@ -6,11 +6,13 @@ import (
 )
 
 type Service struct {
-	Login *loginService
+	Auth *authService
+	User *userService
 }
 
 func New(ctx *svc.ServiceContext, repo *repo.Repo) *Service {
 	return &Service{
-		Login: newLoginService(ctx, repo),
+		Auth: newAuthService(ctx, repo),
+		User: newUserService(ctx, repo),
 	}
 }

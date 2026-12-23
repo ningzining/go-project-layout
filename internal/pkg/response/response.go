@@ -8,13 +8,22 @@ import (
 )
 
 type R struct {
-	Code string `json:"code"`
-	Msg  string `json:"msg"`
-	Data any    `json:"data"`
+	Code string      `json:"code"`
+	Msg  string      `json:"msg"`
+	Data interface{} `json:"data"`
 }
 
-func OK(ctx *gin.Context, data any) {
+type PageData struct {
+	Total int64       `json:"total"`
+	List  interface{} `json:"list"`
+}
+
+func OK(ctx *gin.Context, data interface{}) {
 	ctx.JSON(http.StatusOK, R{Code: "OK", Msg: "", Data: data})
+}
+
+func PageOK(ctx *gin.Context, data interface{}, total int64) {
+	ctx.JSON(http.StatusOK, R{Code: "OK", Msg: "", Data: PageData{Total: total, List: data}})
 }
 
 func Error(ctx *gin.Context, err error) {

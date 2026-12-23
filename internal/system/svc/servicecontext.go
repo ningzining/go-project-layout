@@ -4,6 +4,7 @@ import (
 	"alice/internal/system/config"
 )
 
+// ServiceContext 持有服务层共享依赖，后续可在此扩展缓存、消息队列等基础设施客户端.
 type ServiceContext struct {
 	Config config.Config
 }

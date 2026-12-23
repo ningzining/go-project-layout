@@ -89,9 +89,5 @@ func Setup(c Config) error {
 	}
 	handler := slog.NewJSONHandler(out, &slog.HandlerOptions{Level: level, AddSource: true})
 	slog.SetDefault(slog.New(handler))
-	slog.Info("logger initialized",
-		"filename", c.Filename,
-		"level", c.Level,
-	)
 	return nil
 }

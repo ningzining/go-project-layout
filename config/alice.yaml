@@ -5,7 +5,7 @@ application:
   port: 8080
 logger:
   level: "info"
-  filename: "tmp/log/app.log"
+  filename: ""
   max_size: 100
   max_backups: 10
   max_age: 30
@@ -18,7 +18,7 @@ database:
   conn_max_lifetime: 3600
   logger:
     level: "info"
-    filename: "tmp/log/db.log"
+    filename: ""
     max_size: 10
     max_age: 30
     max_backups: 10

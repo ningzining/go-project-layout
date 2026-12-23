@@ -2,9 +2,6 @@ services:
   alice:
     build:
       context: .
-      args:
-        VERSION: ${VERSION:-dev}
-        COMMIT: ${COMMIT:-unknown}
     image: alice:1.0.0
     container_name: alice
     restart: unless-stopped
@@ -13,8 +10,14 @@ services:
     volumes:
       # 配置文件挂载到容器，改配置不用重新构建镜像
       - ./config/alice.yaml:/app/config/alice.yaml:ro
-      # 需要持久化的数据（如 sqlite 数据库文件）挂出来
-      - ./data:/app/data
+    networks:
+      - alice-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 networks:
   alice-net:

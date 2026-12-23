@@ -1,17 +1,17 @@
-VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
-COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
-
-LDFLAGS := -s -w -X 'main.version=$(VERSION)' -X 'main.commit=$(COMMIT)'
-BUILDFLAGS := -ldflags="$(LDFLAGS)" -trimpath
+BUILDFLAGS := -ldflags="-s -w" -trimpath
 
 .DEFAULT_GOAL := all
 
 .PHONY: all
-all: build ## Run all checks and build
+all: build ## Build the application binary
 
 .PHONY: build
 build: ## Build the application binary
 	@go build $(BUILDFLAGS) -o bin/system ./cmd/system
+
+.PHONY: swag
+swag: ## Generate Swagger docs
+	@swag init -g cmd/system/main.go -o api/docs --parseInternal
 
 .PHONY: help
 help: ## Show this help

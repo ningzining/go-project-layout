@@ -12,7 +12,7 @@ type User struct {
 	gorm.Model // 嵌入gorm.Model，包含ID、CreatedAt、UpdatedAt、DeletedAt字段
 
 	Phone       string    `json:"phone" gorm:"column:phone;size:11;comment:手机号"`
-	Password    string    `json:"password" gorm:"column:password;comment:密码哈希"`
+	Password    string    `json:"-" gorm:"column:password;comment:密码哈希"`
 	Username    string    `json:"username" gorm:"column:name;size:32;comment:用户名"`
 	Email       string    `json:"email" gorm:"column:email;size:64;comment:邮箱"`
 	Enabled     bool      `json:"enabled" gorm:"column:enabled;default:true;comment:是否启用"`

@@ -51,12 +51,38 @@ var (
 	}
 )
 
+func validate(c Config) error {
+	if c.Driver == "" {
+		return fmt.Errorf("database.driver must not be empty")
+	}
+	if _, ok := opens[c.Driver]; !ok {
+		return fmt.Errorf("unknown driver: %s", c.Driver)
+	}
+	if c.Dsn == "" {
+		return fmt.Errorf("database.dsn must not be empty")
+	}
+	if c.MaxIdleConns < 0 {
+		return fmt.Errorf("invalid database.max_idle_conns: %d", c.MaxIdleConns)
+	}
+	if c.MaxOpenConns <= 0 {
+		return fmt.Errorf("invalid database.max_open_conns: %d", c.MaxOpenConns)
+	}
+	if c.ConnMaxLifetime <= 0 {
+		return fmt.Errorf("invalid database.conn_max_lifetime: %d", c.ConnMaxLifetime)
+	}
+	return nil
+}
+
 func New(cfg Config) (*gorm.DB, error) {
+	if err := validate(cfg); err != nil {
+		return nil, err
+	}
 	writer, err := newLumberjackWriter(cfg.Logger)
 	if err != nil {
 		return nil, fmt.Errorf("lumberjack writer new error: %w", err)
 	}
-	db, err := gorm.Open(opens[cfg.Driver](cfg.Dsn), &gorm.Config{
+	driver := opens[cfg.Driver]
+	db, err := gorm.Open(driver(cfg.Dsn), &gorm.Config{
 		Logger: logger.New(
 			log.New(writer, "\r\n", log.LstdFlags),
 			logger.Config{
@@ -91,11 +117,9 @@ func newLumberjackWriter(c LoggerConfig) (io.Writer, error) {
 	if c.Filename == "" {
 		return os.Stdout, nil
 	}
-	if c.Filename != "" {
-		if dir := filepath.Dir(c.Filename); dir != "" && dir != "." {
-			if err := os.MkdirAll(dir, 0o755); err != nil {
-				return nil, fmt.Errorf("mkdir %s error: %w", dir, err)
-			}
+	if dir := filepath.Dir(c.Filename); dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return nil, fmt.Errorf("mkdir %s error: %w", dir, err)
 		}
 	}
 	if c.MaxSize <= 0 {

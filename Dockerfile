@@ -10,14 +10,11 @@ ENV CGO_ENABLED=0
 ENV GOOS=linux
 ENV GOARCH=amd64
 
-ARG VERSION=dev
-ARG COMMIT=unknown
-
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 
-RUN go build -ldflags="-s -w -X 'main.version=${VERSION}' -X 'main.commit=${COMMIT}'" -o main ./cmd/system
+RUN go build -trimpath -ldflags="-s -w" -o main ./cmd/system
 
 FROM alpine:latest AS prod
 

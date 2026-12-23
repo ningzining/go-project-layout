@@ -8,8 +8,8 @@ package auth
 import (
 	"time"
 
-	casbin "github.com/casbin/casbin/v2"
-	"github.com/casbin/casbin/v2/model"
+	casbin "github.com/casbin/casbin/v3"
+	"github.com/casbin/casbin/v3/model"
 	adapter "github.com/casbin/gorm-adapter/v3"
 	"gorm.io/gorm"
 )
@@ -52,6 +52,10 @@ func NewAuthz(db *gorm.DB) (*Authz, error) {
 
 	// Load the policy from DB.
 	if err := enforcer.LoadPolicy(); err != nil {
+		return nil, err
+	}
+	// 默认给第一个注册用户（ID=1）管理员权限，后续可通过 casbin_rule 表调整
+	if _, err := enforcer.AddPolicy("1", "/api/v1/*", ".*"); err != nil {
 		return nil, err
 	}
 	enforcer.StartAutoLoadPolicy(5 * time.Second)

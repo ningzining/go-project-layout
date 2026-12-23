@@ -34,6 +34,8 @@ func RequestIdWithCustomKey(trafficKey string) gin.HandlerFunc {
 		c.Request.Header.Set(trafficKey, requestId)
 		// 将 RequestID 保存到 context.Context 中，以便后续程序使用
 		c.Set(trafficKey, requestId)
+		// 将 RequestID 写入响应头
+		c.Header(trafficKey, requestId)
 		// 继续处理请求
 		c.Next()
 	}

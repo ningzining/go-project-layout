@@ -1,6 +1,7 @@
 package token
 
 import (
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -48,6 +49,13 @@ func Parse(tokenString string, key string) (*UserClaims, error) {
 	if !jwtToken.Valid {
 		return nil, errors.New("jwt token invalid")
 	}
-
-	return mapClaims[userClaimsKey].(*UserClaims), nil
+	raw, err := json.Marshal(mapClaims[userClaimsKey])
+	if err != nil {
+		return nil, errors.New("jwt token parse claims error")
+	}
+	var claims UserClaims
+	if err := json.Unmarshal(raw, &claims); err != nil {
+		return nil, errors.New("jwt token parse claims error")
+	}
+	return &claims, nil
 }

@@ -9,23 +9,24 @@ import (
 	"alice/pkg/auth"
 	"alice/pkg/token"
 	"errors"
+	"time"
 
 	"gorm.io/gorm"
 )
 
-type loginService struct {
+type authService struct {
 	ctx  *svc.ServiceContext
 	repo *repo.Repo
 }
 
-func newLoginService(ctx *svc.ServiceContext, repo *repo.Repo) *loginService {
-	return &loginService{
+func newAuthService(ctx *svc.ServiceContext, repo *repo.Repo) *authService {
+	return &authService{
 		ctx:  ctx,
 		repo: repo,
 	}
 }
 
-func (s *loginService) Login(req *v1.LoginReq) (*v1.LoginInfo, error) {
+func (s *authService) Login(req *v1.LoginReq) (*v1.LoginInfo, error) {
 	user, err := s.repo.User.GetByPhone(req.Phone)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -39,17 +40,21 @@ func (s *loginService) Login(req *v1.LoginReq) (*v1.LoginInfo, error) {
 	if !user.Enabled {
 		return nil, xerr.ErrUserAlreadyDisabled
 	}
-	toekn, err := token.Sign(s.ctx.Config.JWT.Key, s.ctx.Config.JWT.Timeout, &token.UserClaims{
+	token, err := token.Sign(s.ctx.Config.JWT.Key, s.ctx.Config.JWT.Timeout, &token.UserClaims{
 		ID:    user.ID,
 		Phone: user.Phone,
 	})
 	if err != nil {
 		return nil, xerr.ErrSignToken
 	}
-	return &v1.LoginInfo{Token: toekn}, nil
+	user.LastLoginAt = time.Now()
+	if err := s.repo.User.Update(user); err != nil {
+		return nil, err
+	}
+	return &v1.LoginInfo{Token: token}, nil
 }
 
-func (s *loginService) Register(req *v1.RegisterReq) error {
+func (s *authService) Register(req *v1.RegisterReq) error {
 	_, err := s.repo.User.GetByPhone(req.Phone)
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return err
