@@ -33,7 +33,7 @@ func Authz(a Auther) gin.HandlerFunc {
 		slog.Debug("Build authorize context", "sub", sub, "obj", obj, "act", act)
 		allowed, err := a.Authorize(sub, obj, act)
 		if err != nil {
-			slog.Error("authorize error", "err", err, "sub", sub, "obj", obj, "act", act)
+			slog.Error("authorize error", "error", err, "sub", sub, "obj", obj, "act", act)
 			response.Error(c, xerr.ErrUnauthorized)
 			c.Abort()
 			return

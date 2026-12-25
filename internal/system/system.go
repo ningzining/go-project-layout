@@ -116,7 +116,7 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
-		slog.Error("server shutdown", "err", err)
+		slog.Error("server shutdown", "error", err)
 		return err
 	}
 	slog.Info("server stopped")
